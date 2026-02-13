@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Kas Kelas</title>
+  <style>
+    body{
+      font-family: Arial;
+      background:#f2f2f2;
+      text-align:center;
+    }
+    .card{
+      background:white;
+      width:400px;
+      margin:20px auto;
+      padding:20px;
+      border-radius:10px;
+      box-shadow:0 0 10px rgba(0,0,0,0.1);
+    }
+    input, button{
+      padding:8px;
+      margin:5px;
+      width:80%;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Kas Kelas</h2>
+
+  <input type="text" id="nama" placeholder="Nama Siswa">
+  <input type="number" id="jumlah" placeholder="Jumlah Uang">
+
+  <br>
+  <button onclick="tambahKas()">Tambah Kas</button>
+  <button onclick="pengeluaran()">Pengeluaran</button>
+
+  <h3>Total Kas: Rp <span id="totalKas">0</span></h3>
+
+  <h3>Riwayat Transaksi</h3>
+  <div id="riwayat"></div>
+</div>
+
+<script>
+  let transaksi = JSON.parse(localStorage.getItem("kas")) || [];
+
+  function simpanData(){
+    localStorage.setItem("kas", JSON.stringify(transaksi));
+  }
+
+  function tambahKas(){
+    let nama = document.getElementById("nama").value;
+    let jumlah = parseInt(document.getElementById("jumlah").value);
+
+    if(nama && jumlah){
+      transaksi.push({nama, jumlah, tipe:"masuk"});
+      simpanData();
+      tampil();
+    }
+  }
+
+  function pengeluaran(){
+    let nama = document.getElementById("nama").value || "Pengeluaran";
+    let jumlah = parseInt(document.getElementById("jumlah").value);
+
+    if(jumlah){
+      transaksi.push({nama, jumlah, tipe:"keluar"});
+      simpanData();
+      tampil();
+    }
+  }
+
+  function tampil(){
+    let total = 0;
+    let riwayatHTML = "";
+
+    transaksi.forEach(t => {
+      if(t.tipe === "masuk"){
+        total += t.jumlah;
+        riwayatHTML += `<p>✅ ${t.nama} bayar Rp ${t.jumlah}</p>`;
+      } else {
+        total -= t.jumlah;
+        riwayatHTML += `<p>❌ ${t.nama} pengeluaran Rp ${t.jumlah}</p>`;
+      }
+    });
+
+    document.getElementById("totalKas").innerText = total;
+    document.getElementById("riwayat").innerHTML = riwayatHTML;
+  }
+
+  tampil();
+</script>
+
+</body>
+</html>
